@@ -14,8 +14,8 @@ broker, no Redis.
 
 | Service | Image | Public | Purpose |
 |---|---|---|---|
-| `frontend` | `ghcr.io/lmnr-ai/frontend:v0.3.4` | yes | Web UI, auth, and the schema migrations |
-| `app-server` | `ghcr.io/lmnr-ai/app-server:v0.3.4` | yes | OTLP ingest endpoint and the query API |
+| `frontend` | `ghcr.io/lmnr-ai/frontend:v0.3.5` | yes | Web UI, auth, and the schema migrations |
+| `app-server` | `ghcr.io/lmnr-ai/app-server:v0.3.5` | yes | OTLP ingest endpoint and the query API |
 | `clickhouse` | `clickhouse/clickhouse-server:26.5` | no | Span and trace storage |
 | `quickwit` | `quickwit/quickwit:v0.9.1` | no | Full-text search over prompts and completions |
 | `postgres` | `postgres:16` | no | Projects, users, API keys |
@@ -97,7 +97,7 @@ SQL-with-AI, set `LLM_PROVIDER` and `LLM_API_KEY` on the `frontend` service.
 Laminar also sends anonymous self-hosted usage statistics; set
 `LAMINAR_TELEMETRY_DISABLED=true` on the `frontend` service to opt out.
 
-Version 0.3.4 uses Better Auth. Existing `NEXTAUTH_SECRET` and `NEXTAUTH_URL` variables
+Since version 0.3.4 Laminar uses Better Auth. Existing `NEXTAUTH_SECRET` and `NEXTAUTH_URL` variables
 remain supported aliases for `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`; no rename is required.
 Keep `NEXT_PUBLIC_URL` set to the public frontend origin. CLI authentication can also use
 `NEXT_INTERNAL_URL` for the frontend's internal origin; without a configured origin upstream
@@ -134,9 +134,9 @@ falls back to its hosted service for that optional flow.
   and answers queries in a few seconds. The `app-server` waits for it before
   starting, because it attempts that connection once and never retries, so
   losing the startup race would disable search until the next redeploy. The `frontend` creates the search
-  indexes on boot from definitions vendored in `frontend/quickwit-indexes/`,
-  because the published image does not ship them. See that directory's README
-  before bumping the image tag.
+  indexes on boot. Laminar images before v0.3.1 did not ship the index
+  definitions, so a copy is vendored in `frontend/quickwit-indexes/` at the
+  image's tag. See that directory's README before bumping the image tag.
 - The `frontend` healthcheck is `/api/auth/ok`, which returns a plain 200 and
   proves the app and its auth layer are both up. The site root is not usable
   for this: it answers a redirect to the sign-in page, which the platform

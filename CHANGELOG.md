@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-02
+
+- Laminar `v0.3.4` → `v0.3.5` (`frontend` and `app-server`). Upstream's work in this range is mostly UI and evaluation features: signal clusters, a value chart type for dashboards, agent version pages, versioned eval datasets, and optional OAuth sign-in for MCP clients. ClickHouse, Quickwit and PostgreSQL stay on the same images.
+- Migrations still run on `frontend` start: PostgreSQL `0129`–`0139` and ClickHouse `84`–`89`. ClickHouse `88` adds a `spans_large_io` table that holds span inputs and outputs over 100 KiB apart from the `spans` row; `84` adds and materializes a bloom-filter index on `signal_events`. PostgreSQL `0129` deletes the long-lived ingest key that Laminar's hosted agent sandbox kept per project environment, a feature self-hosted deployments do not use; API keys you created yourself are not touched.
+- New optional variables, none needed by this template: `MCP_RESOURCE_URL` (set `https://YOUR-APP-SERVER-DOMAIN/v1/mcp` on both `frontend` and `app-server` to let MCP clients such as Claude Code sign in with OAuth) and `S3_DATASETS_BUCKET` / `S3_HOSTED_EVALS_BUCKET` (eval datasets and hosted eval runs, with AWS credentials). `CLICKHOUSE_POSTGRES_CONNECTION_LIMIT` now defaults to 24; it only applies when ClickHouse's SQL access to Postgres entities is configured, which this template does not do.
+- Upstream fixed SSO sign-ins being redirected to the server's bind address. This template binds Next.js to `::`, so OAuth sign-in is the flow that fix is for.
+- The vendored Quickwit index definitions in `frontend/quickwit-indexes/` are byte-identical at `v0.3.5`.
+
+### Upgrading an existing deployment
+
+Nothing to change by hand: no variable was renamed or became required, and no service was added.
+
+1. Optionally back up the `postgres` volume. Drizzle migrations only go forward, so returning to `v0.3.4` afterwards needs that backup.
+2. Pull this repository's `main` into `frontend` and `app-server` (redeploy both; they move to the same Laminar version together). `clickhouse`, `quickwit` and `postgres` need no redeploy.
+3. Watch the `frontend` log for the migrations. On an existing database they take seconds; the `signal_events` index build in ClickHouse `84` grows with the number of signal events you have.
+
 ## 2026-11-02
 
 - Laminar `v0.2.4` → `v0.3.2` (`frontend` and `app-server`), and **Quickwit `v0.8.2` → `v0.9.1`**, the version upstream's compose file moves to in the same range. Laminar now upserts its Quickwit index configs on startup. The vendored index definitions in `frontend/quickwit-indexes/` are byte-identical at v0.3.2.
