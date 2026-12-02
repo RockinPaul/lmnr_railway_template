@@ -90,12 +90,10 @@ origin, which Laminar hands to browsers, CLI clients or an identity provider;
 a private address would break those flows. Every
 connection between the five services already runs over the private network.
 
-This release was checked on a fresh Linux/amd64 five-service stack: authenticated local-email
-session, workspace/project/API-key creation, real OTLP trace ingestion and retrieval, credential
-guards, then replacement of all containers on the same volumes. No real OAuth/browser, optional
-CLI authentication, paid model or Railway deployment is claimed. Agent-versioning table rebuilds
-and the signal-events legacy-table copy do not require old data for fresh setup; the empty legacy
-table can be cleaned up later. Existing-data migration was not rehearsed for this template.
+Version 0.3.5 was checked on Railway as an upgrade of a running v0.3.4 deployment: its
+workspace, project, API key and traces survived the move, the PostgreSQL and ClickHouse
+migrations ran on the `frontend`'s first start, and new traces ingested with the old key.
+Real OAuth sign-in and paid-model features were not exercised.
 
 What `LITE` gives up is throughput rather than features. Span processing runs
 in-process instead of through a broker, and the web app runs as a single replica

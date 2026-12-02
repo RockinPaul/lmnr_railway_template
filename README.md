@@ -150,17 +150,13 @@ falls back to its hosted service for that optional flow.
 
 ## Limitations
 
-- **This 0.3.4 update was verified as a fresh install.** Upstream's agent-versioning migrations
-  rebuild earlier tables; they are safe on an empty database but are not an old-data preservation
-  guarantee. The signal-events migration creates a ReplacingMergeTree and starts an asynchronous
-  legacy-table copy. An empty source does not block setup; removal of the copied legacy table is
-  a later manual cleanup, not a fresh-install prerequisite.
-- **Verification used the real five-service Linux/amd64 stack.** A deliberate local-email test
-  session created a workspace/project/API key, ingested an OTLP span and retrieved it through
-  the authenticated UI API. All five containers were replaced on the same three volumes;
-  session/key validity, identities, trace content and migration counts persisted. Missing/wrong
-  cookies and API keys were rejected. Real OAuth/SSO, browser interaction, optional CLI auth and
-  paid-provider features were not exercised, and no Railway deployment was made.
+- **The 0.3.5 update was verified on Railway as an in-place upgrade.** A one-click deploy of
+  the previous template (v0.3.4) got a deliberate local-email test session, a workspace, a
+  project, an API key and an ingested OTLP trace; `frontend` and `app-server` were then moved to
+  v0.3.5 on the same volumes. PostgreSQL migrations went from 129 to 140 and ClickHouse from 83
+  to 89; the user, workspace, trace and API key survived, the old key still ingested, and a
+  wrong key or a missing session cookie got 401. Real OAuth/SSO, browser interaction, optional
+  CLI auth and paid-provider features were not exercised.
   The startup auth guard has a local regression check:
   `python3 -B -m unittest discover -s frontend -p 'test_*.py'`.
 

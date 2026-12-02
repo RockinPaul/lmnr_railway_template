@@ -16,6 +16,8 @@ Nothing to change by hand: no variable was renamed or became required, and no se
 2. Pull this repository's `main` into `frontend` and `app-server` (redeploy both; they move to the same Laminar version together). `clickhouse`, `quickwit` and `postgres` need no redeploy.
 3. Watch the `frontend` log for the migrations. On an existing database they take seconds; the `signal_events` index build in ClickHouse `84` grows with the number of signal events you have.
 
+Rehearsed on Railway on 2026-12-02: a one-click deploy of the v0.3.4 template with a user, workspace, project, API key and trace, then `frontend` and `app-server` moved to this release on the same volumes. PostgreSQL migrations 129 → 140, ClickHouse 83 → 89, data and key intact, old key still ingests, both healthchecks passed.
+
 ## 2026-11-02
 
 - Laminar `v0.2.4` → `v0.3.2` (`frontend` and `app-server`), and **Quickwit `v0.8.2` → `v0.9.1`**, the version upstream's compose file moves to in the same range. Laminar now upserts its Quickwit index configs on startup. The vendored index definitions in `frontend/quickwit-indexes/` are byte-identical at v0.3.2.
