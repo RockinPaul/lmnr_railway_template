@@ -54,19 +54,19 @@ template never gives it a public domain.
 Five services build from this template's repository, each from its own
 directory:
 
-- **frontend** — `ghcr.io/lmnr-ai/frontend:v0.3.4`. Runs the UI and, on boot,
+- **frontend** — `ghcr.io/lmnr-ai/frontend:v0.3.5`. Runs the UI and, on boot,
   the PostgreSQL and ClickHouse migrations. Its entrypoint waits for both
   stores so a first deploy does not crash-loop, and refuses to start without
   GitHub OAuth credentials.
-- **app-server** — `ghcr.io/lmnr-ai/app-server:v0.3.4`. The OTLP ingest
+- **app-server** — `ghcr.io/lmnr-ai/app-server:v0.3.5`. The OTLP ingest
   endpoint and query API, public on `/v1/traces`. Its wrapper adds `socat`
   bridges giving the IPv4 listeners an IPv6 address on the private network.
 - **clickhouse** — `clickhouse/clickhouse-server:26.5`, with upstream's two
   configuration files baked in and an IPv6 listener added.
 - **quickwit** — `quickwit/quickwit:v0.9.1`, listening on the private network
-  only. The frontend creates the search indexes on boot from definitions
-  vendored at the same tag as the Laminar image, because the published image
-  does not include them and would otherwise leave search returning nothing.
+  only. The frontend creates the search indexes on boot. Early Laminar images
+  left out the index definitions, which silently disabled search, so the
+  template still carries a copy at the same tag as the image.
 - **postgres** — `postgres:16`, database and user baked, data in a subdirectory
   of the volume because a Railway volume root holds a root-owned `lost+found`
   that `initdb` refuses.
@@ -90,12 +90,10 @@ origin, which Laminar hands to browsers, CLI clients or an identity provider;
 a private address would break those flows. Every
 connection between the five services already runs over the private network.
 
-This release was checked on a fresh Linux/amd64 five-service stack: authenticated local-email
-session, workspace/project/API-key creation, real OTLP trace ingestion and retrieval, credential
-guards, then replacement of all containers on the same volumes. No real OAuth/browser, optional
-CLI authentication, paid model or Railway deployment is claimed. Agent-versioning table rebuilds
-and the signal-events legacy-table copy do not require old data for fresh setup; the empty legacy
-table can be cleaned up later. Existing-data migration was not rehearsed for this template.
+Version 0.3.5 was checked on Railway as an upgrade of a running v0.3.4 deployment: its
+workspace, project, API key and traces survived the move, the PostgreSQL and ClickHouse
+migrations ran on the `frontend`'s first start, and new traces ingested with the old key.
+Real OAuth sign-in and paid-model features were not exercised.
 
 What `LITE` gives up is throughput rather than features. Span processing runs
 in-process instead of through a broker, and the web app runs as a single replica
